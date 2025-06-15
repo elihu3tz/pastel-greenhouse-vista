@@ -1,5 +1,6 @@
 
 import React from "react";
+import { Html } from "@react-three/drei";
 
 /**
  * Simple error boundary for 3D scene elements
@@ -43,3 +44,4 @@ class ErrorBoundary extends React.Component<{children: React.ReactNode}, {hasErr
 }
 
 export default ErrorBoundary;
+

@@ -1,22 +1,24 @@
 
-import { ArrowUp, ArrowLeft, ArrowRight, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import React from "react";
 
-const VIEWS = React.useMemo(() => [
+type ViewType = "iso" | "top" | "side" | "front";
+
+const VIEWS: { key: ViewType; label: string; icon?: React.ReactNode }[] = [
   { key: "iso", label: "ISO" },
   { key: "top", label: "TOP", icon: <ArrowUp className="w-4 h-4" /> },
   { key: "side", label: "SIDE", icon: <ArrowLeft className="w-4 h-4" /> },
   { key: "front", label: "FRONT", icon: <ArrowRight className="w-4 h-4" /> },
-], []);
+];
 
 const ViewControlBar = ({
   view,
   onView,
   onReset,
 }: {
-  view: "iso" | "top" | "side" | "front";
-  onView: (v: "iso" | "top" | "side" | "front") => void;
+  view: ViewType;
+  onView: (v: ViewType) => void;
   onReset: () => void;
 }) => (
   <div className="absolute left-0 top-0 z-10 px-4 py-2 flex gap-2 bg-card shadow rounded-t-xl border-b border-border select-none">
@@ -31,6 +33,7 @@ const ViewControlBar = ({
         )}
         onClick={() => onView(v.key)}
         tabIndex={0}
+        type="button"
       >
         {v.icon}
         {v.label}
@@ -41,6 +44,7 @@ const ViewControlBar = ({
       title="Reset camera"
       onClick={onReset}
       tabIndex={0}
+      type="button"
     >
       Reset
     </button>

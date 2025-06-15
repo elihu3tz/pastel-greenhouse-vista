@@ -1,6 +1,6 @@
 
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useState, useCallback, useMemo, useRef } from "react";
+import { Canvas, ThreeEvent } from "@react-three/fiber";
+import { Suspense, useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { OrbitControls } from "@react-three/drei";
 import Pot, { POT_HEIGHT } from "./parts/Pot";
 import Pipe, { PIPE_HEIGHT } from "./parts/Pipe";
@@ -51,7 +51,7 @@ const GreenhouseViewer = () => {
 
   // For tooltip position
   const handlePartHover = useCallback(
-    (part: PartType, event: PointerEvent) => setHoveredPart({ part, event }),
+    (part: PartType, event: ThreeEvent<PointerEvent>) => setHoveredPart({ part, event: event.pointerEvent }),
     []
   );
   const handlePartOut = useCallback(() => setHoveredPart(null), []);
@@ -62,10 +62,13 @@ const GreenhouseViewer = () => {
   // For camera reset
   const handleResetCamera = () => setCameraKey(k => k + 1);
 
-  // Precompute part positions
-  const potPosition = useMemo(() => [0, POT_HEIGHT / 2 + 0.2, 0], []);
-  const pipePosition = useMemo(() => [0, POT_HEIGHT + PIPE_HEIGHT / 2 + 0.2, 0], []);
-  const dripperPosition = useMemo(() => [0, POT_HEIGHT + PIPE_HEIGHT + DRIPPER_HEIGHT / 2 + 0.2, 0], []);
+  // Precompute part positions (ensure [n, n, n])
+  const potPosition: [number, number, number] = useMemo(() => [0, POT_HEIGHT / 2 + 0.2, 0], []);
+  const pipePosition: [number, number, number] = useMemo(() => [0, POT_HEIGHT + PIPE_HEIGHT / 2 + 0.2, 0], []);
+  const dripperPosition: [number, number, number] = useMemo(
+    () => [0, POT_HEIGHT + PIPE_HEIGHT + DRIPPER_HEIGHT / 2 + 0.2, 0],
+    []
+  );
 
   return (
     <div className="relative w-full h-[600px] rounded-xl shadow-lg border border-border bg-card">
@@ -83,7 +86,7 @@ const GreenhouseViewer = () => {
           <ErrorBoundary>
             {/* GROUND */}
             <Ground
-              onPointerOver={(e: PointerEvent) => handlePartHover("ground", e)}
+              onPointerOver={(e: ThreeEvent<PointerEvent>) => handlePartHover("ground", e)}
               onPointerOut={handlePartOut}
               highlight={debouncedHoveredPart?.part === "ground"}
             />
@@ -91,7 +94,7 @@ const GreenhouseViewer = () => {
           <ErrorBoundary>
             <Pot
               position={potPosition}
-              onPointerOver={(e: PointerEvent) => handlePartHover("pot", e)}
+              onPointerOver={(e: ThreeEvent<PointerEvent>) => handlePartHover("pot", e)}
               onPointerOut={handlePartOut}
               highlight={debouncedHoveredPart?.part === "pot"}
             />
@@ -99,7 +102,7 @@ const GreenhouseViewer = () => {
           <ErrorBoundary>
             <Pipe
               position={pipePosition}
-              onPointerOver={(e: PointerEvent) => handlePartHover("pipe", e)}
+              onPointerOver={(e: ThreeEvent<PointerEvent>) => handlePartHover("pipe", e)}
               onPointerOut={handlePartOut}
               highlight={debouncedHoveredPart?.part === "pipe"}
             />
@@ -107,7 +110,7 @@ const GreenhouseViewer = () => {
           <ErrorBoundary>
             <Dripper
               position={dripperPosition}
-              onPointerOver={(e: PointerEvent) => handlePartHover("dripper", e)}
+              onPointerOver={(e: ThreeEvent<PointerEvent>) => handlePartHover("dripper", e)}
               onPointerOut={handlePartOut}
               highlight={debouncedHoveredPart?.part === "dripper"}
             />

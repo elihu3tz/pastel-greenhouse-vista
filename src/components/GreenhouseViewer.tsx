@@ -1,4 +1,3 @@
-
 import { Canvas } from "@react-three/fiber";
 import { Suspense, useState, useCallback } from "react";
 import { OrbitControls, Html, useCursor } from "@react-three/drei";
@@ -58,33 +57,32 @@ const GreenhouseViewer = () => {
             onPointerOut={handlePartOut}
             highlight={hoveredPart?.part === "ground"}
           />
-          {/* POT */}
+          {/*
+          // The following parts are temporarily removed to isolate the root cause of the mesh error
           <Pot
             position={[0, 1.6, 0]}
             onPointerOver={e => handlePartHover("pot", e)}
             onPointerOut={handlePartOut}
             highlight={hoveredPart?.part === "pot"}
           />
-          {/* PIPE */}
           <Pipe
             position={[0, 2.2, 0]}
             onPointerOver={e => handlePartHover("pipe", e)}
             onPointerOut={handlePartOut}
             highlight={hoveredPart?.part === "pipe"}
           />
-          {/* DRIPPER */}
           <Dripper
             position={[0, 2.33, 0]}
             onPointerOver={e => handlePartHover("dripper", e)}
             onPointerOut={handlePartOut}
             highlight={hoveredPart?.part === "dripper"}
           />
+          */}
         </Suspense>
         <CameraController
           view={view}
           cameraKey={cameraKey}
         />
-        {/* No orbit controls for Top view */}
         {view !== "top" && (
           <OrbitControls
             enablePan={false}

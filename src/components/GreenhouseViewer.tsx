@@ -1,34 +1,57 @@
+
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useState, useCallback } from "react";
-import { OrbitControls, Html, useCursor } from "@react-three/drei";
-import Pot from "./parts/Pot";
-import Pipe from "./parts/Pipe";
-import Dripper from "./parts/Dripper";
+import { Suspense, useState, useCallback, useMemo, useRef } from "react";
+import { OrbitControls } from "@react-three/drei";
+import Pot, { POT_HEIGHT } from "./parts/Pot";
+import Pipe, { PIPE_HEIGHT } from "./parts/Pipe";
+import Dripper, { DRIPPER_HEIGHT } from "./parts/Dripper";
 import Ground from "./parts/Ground";
 import CameraController from "./CameraController";
 import ViewControlBar from "./ViewControlBar";
 import PartTooltip from "./PartTooltip";
+import Spinner from "./Spinner";
 import { cn } from "@/lib/utils";
 import ErrorBoundary from "./ErrorBoundary";
 
+// Debounce hook (custom for hover)
+function useDebouncedValue(value: any, delay = 30) {
+  const [debounced, setDebounced] = useState(value);
+  const timeoutRef = useRef<NodeJS.Timeout|null>(null);
+  const valueRef = useRef(value);
+
+  useEffect(() => {
+    valueRef.current = value;
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setDebounced(valueRef.current);
+    }, delay);
+    return () => timeoutRef.current && clearTimeout(timeoutRef.current);
+  }, [value, delay]);
+
+  return debounced;
+}
+
 type PartType = "pot" | "pipe" | "dripper" | "ground";
 
-const partsMeta = {
-  pot: { name: "Titan Pot 17cm", desc: "Pastel Pink Pot" },
-  pipe: { name: "13mm Black Pipe", desc: "Pastel Blue Pipe" },
-  dripper: { name: "Netafim Dripper", desc: "Pastel Yellow Dripper" },
-  ground: { name: "Greenhouse Ground", desc: "Pastel Green Platform" },
-};
+const partsMeta = [
+  { key: "pot", name: "Titan Pot 17cm", desc: "Pastel Pink Pot" },
+  { key: "pipe", name: "13mm Black Pipe", desc: "Pastel Blue Pipe" },
+  { key: "dripper", name: "Netafim Dripper", desc: "Pastel Yellow Dripper" },
+  { key: "ground", name: "Greenhouse Ground", desc: "Pastel Green Platform" },
+] as const;
+
+const partsMetaMap = Object.fromEntries(partsMeta.map(p => [p.key, { name: p.name, desc: p.desc }]));
 
 const GreenhouseViewer = () => {
   // View state: 'iso' | 'top' | 'side' | 'front'
   const [view, setView] = useState<"iso" | "top" | "side" | "front">("iso");
   // Hover state: which part is hovered, and at what screen pos
-  const [hoveredPart, setHoveredPart] = useState<null | { part: PartType; event: any }>(null);
+  const [hoveredPart, setHoveredPart] = useState<null | { part: PartType; event: PointerEvent }>(null);
+  const debouncedHoveredPart = useDebouncedValue(hoveredPart, 36);
 
   // For tooltip position
   const handlePartHover = useCallback(
-    (part: PartType, event: any) => setHoveredPart({ part, event }),
+    (part: PartType, event: PointerEvent) => setHoveredPart({ part, event }),
     []
   );
   const handlePartOut = useCallback(() => setHoveredPart(null), []);
@@ -38,6 +61,11 @@ const GreenhouseViewer = () => {
 
   // For camera reset
   const handleResetCamera = () => setCameraKey(k => k + 1);
+
+  // Precompute part positions
+  const potPosition = useMemo(() => [0, POT_HEIGHT / 2 + 0.2, 0], []);
+  const pipePosition = useMemo(() => [0, POT_HEIGHT + PIPE_HEIGHT / 2 + 0.2, 0], []);
+  const dripperPosition = useMemo(() => [0, POT_HEIGHT + PIPE_HEIGHT + DRIPPER_HEIGHT / 2 + 0.2, 0], []);
 
   return (
     <div className="relative w-full h-[600px] rounded-xl shadow-lg border border-border bg-card">
@@ -51,37 +79,37 @@ const GreenhouseViewer = () => {
         {/* Soft light, simple pale background */}
         <ambientLight intensity={0.55} />
         <directionalLight position={[10, 16, 10]} intensity={0.85} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-        <Suspense fallback={null}>
+        <Suspense fallback={<Spinner />}>
           <ErrorBoundary>
             {/* GROUND */}
             <Ground
-              onPointerOver={e => handlePartHover("ground", e)}
+              onPointerOver={(e: PointerEvent) => handlePartHover("ground", e)}
               onPointerOut={handlePartOut}
-              highlight={hoveredPart?.part === "ground"}
+              highlight={debouncedHoveredPart?.part === "ground"}
             />
           </ErrorBoundary>
           <ErrorBoundary>
             <Pot
-              position={[0, 1.6, 0]}
-              onPointerOver={e => handlePartHover("pot", e)}
+              position={potPosition}
+              onPointerOver={(e: PointerEvent) => handlePartHover("pot", e)}
               onPointerOut={handlePartOut}
-              highlight={hoveredPart?.part === "pot"}
+              highlight={debouncedHoveredPart?.part === "pot"}
             />
           </ErrorBoundary>
           <ErrorBoundary>
             <Pipe
-              position={[0, 2.2, 0]}
-              onPointerOver={e => handlePartHover("pipe", e)}
+              position={pipePosition}
+              onPointerOver={(e: PointerEvent) => handlePartHover("pipe", e)}
               onPointerOut={handlePartOut}
-              highlight={hoveredPart?.part === "pipe"}
+              highlight={debouncedHoveredPart?.part === "pipe"}
             />
           </ErrorBoundary>
           <ErrorBoundary>
             <Dripper
-              position={[0, 2.33, 0]}
-              onPointerOver={e => handlePartHover("dripper", e)}
+              position={dripperPosition}
+              onPointerOver={(e: PointerEvent) => handlePartHover("dripper", e)}
               onPointerOut={handlePartOut}
-              highlight={hoveredPart?.part === "dripper"}
+              highlight={debouncedHoveredPart?.part === "dripper"}
             />
           </ErrorBoundary>
         </Suspense>
@@ -89,6 +117,7 @@ const GreenhouseViewer = () => {
           view={view}
           cameraKey={cameraKey}
         />
+        {/* OrbitControls: safer config for top view */}
         {view !== "top" && (
           <OrbitControls
             enablePan={false}
@@ -99,21 +128,20 @@ const GreenhouseViewer = () => {
           />
         )}
         {view === "top" && (
-          // No OrbitControls in top-down
           <OrbitControls
             enablePan={false}
             enableZoom={true}
             enableRotate={false}
-            maxPolarAngle={0}
-            minPolarAngle={0}
+            maxPolarAngle={Math.PI / 2}
+            minPolarAngle={Math.PI / 2}
           />
         )}
       </Canvas>
-      {hoveredPart && (
+      {debouncedHoveredPart && (
         <PartTooltip
-          partKey={hoveredPart.part}
-          part={partsMeta[hoveredPart.part]}
-          event={hoveredPart.event}
+          partKey={debouncedHoveredPart.part}
+          part={partsMetaMap[debouncedHoveredPart.part]}
+          event={debouncedHoveredPart.event}
         />
       )}
     </div>

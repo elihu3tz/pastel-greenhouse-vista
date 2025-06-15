@@ -1,13 +1,14 @@
 
 import { ArrowUp, ArrowLeft, ArrowRight, ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import React from "react";
 
-const VIEWS: { key: "iso" | "top" | "side" | "front"; label: string; icon?: JSX.Element }[] = [
+const VIEWS = React.useMemo(() => [
   { key: "iso", label: "ISO" },
   { key: "top", label: "TOP", icon: <ArrowUp className="w-4 h-4" /> },
   { key: "side", label: "SIDE", icon: <ArrowLeft className="w-4 h-4" /> },
   { key: "front", label: "FRONT", icon: <ArrowRight className="w-4 h-4" /> },
-];
+], []);
 
 const ViewControlBar = ({
   view,
@@ -46,4 +47,4 @@ const ViewControlBar = ({
   </div>
 );
 
-export default ViewControlBar;
+export default React.memo(ViewControlBar);

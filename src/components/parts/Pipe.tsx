@@ -1,14 +1,16 @@
 
 import { MeshProps } from "@react-three/fiber";
 import React from "react";
+import { POT_HEIGHT } from "./Pot";
 
 // Pipe rises above pot, is a slender blue cylinder
-const PIPE_COLOR = "#b6e4fa"; // Pastel blue
-const PIPE_HEIGHT = 1.3;
+export const PIPE_HEIGHT = 1.3;
 const PIPE_RADIUS = 0.16;
+const PIPE_COLOR = "#b6e4fa"; // Pastel blue
 
 const Pipe = (props: MeshProps & { highlight?: boolean }) => {
-  const { position = [0, PIPE_HEIGHT / 2 + 1.13, 0], highlight = false, ...meshProps } = props;
+  // Calculate Y so bottom touches top of pot
+  const { position = [0, POT_HEIGHT + PIPE_HEIGHT / 2 + 0.2, 0], highlight = false, ...meshProps } = props;
   React.useEffect(() => {
     if (process.env.NODE_ENV !== "production") {
       console.log("[Pipe] render", { position, highlight, meshProps });

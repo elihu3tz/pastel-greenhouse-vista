@@ -1,14 +1,16 @@
 
 import { MeshProps } from "@react-three/fiber";
 import React from "react";
+import { POT_HEIGHT } from "./Pot";
+import { PIPE_HEIGHT } from "./Pipe";
 
 // Small cylinder, like a coin on top of the pipe
-const DRIPPER_COLOR = "#ffe9a7"; // Pastel yellow
-const DRIPPER_HEIGHT = 0.13;
+export const DRIPPER_HEIGHT = 0.13;
 const DRIPPER_RADIUS = 0.27;
+const DRIPPER_COLOR = "#ffe9a7"; // Pastel yellow
 
 const Dripper = (props: MeshProps & { highlight?: boolean }) => {
-  const { position = [0, DRIPPER_HEIGHT / 2 + 2.18, 0], highlight = false, ...meshProps } = props;
+  const { position = [0, POT_HEIGHT + PIPE_HEIGHT + DRIPPER_HEIGHT / 2 + 0.2, 0], highlight = false, ...meshProps } = props;
   React.useEffect(() => {
     if (process.env.NODE_ENV !== "production") {
       console.log("[Dripper] render", { position, highlight, meshProps });

@@ -9,6 +9,7 @@ import CameraController from "./CameraController";
 import ViewControlBar from "./ViewControlBar";
 import PartTooltip from "./PartTooltip";
 import { cn } from "@/lib/utils";
+import ErrorBoundary from "./ErrorBoundary";
 
 type PartType = "pot" | "pipe" | "dripper" | "ground";
 
@@ -51,33 +52,38 @@ const GreenhouseViewer = () => {
         <ambientLight intensity={0.55} />
         <directionalLight position={[10, 16, 10]} intensity={0.85} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
         <Suspense fallback={null}>
-          {/* GROUND */}
-          <Ground
-            onPointerOver={e => handlePartHover("ground", e)}
-            onPointerOut={handlePartOut}
-            highlight={hoveredPart?.part === "ground"}
-          />
-          {/*
-          // The following parts are temporarily removed to isolate the root cause of the mesh error
-          <Pot
-            position={[0, 1.6, 0]}
-            onPointerOver={e => handlePartHover("pot", e)}
-            onPointerOut={handlePartOut}
-            highlight={hoveredPart?.part === "pot"}
-          />
-          <Pipe
-            position={[0, 2.2, 0]}
-            onPointerOver={e => handlePartHover("pipe", e)}
-            onPointerOut={handlePartOut}
-            highlight={hoveredPart?.part === "pipe"}
-          />
-          <Dripper
-            position={[0, 2.33, 0]}
-            onPointerOver={e => handlePartHover("dripper", e)}
-            onPointerOut={handlePartOut}
-            highlight={hoveredPart?.part === "dripper"}
-          />
-          */}
+          <ErrorBoundary>
+            {/* GROUND */}
+            <Ground
+              onPointerOver={e => handlePartHover("ground", e)}
+              onPointerOut={handlePartOut}
+              highlight={hoveredPart?.part === "ground"}
+            />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <Pot
+              position={[0, 1.6, 0]}
+              onPointerOver={e => handlePartHover("pot", e)}
+              onPointerOut={handlePartOut}
+              highlight={hoveredPart?.part === "pot"}
+            />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <Pipe
+              position={[0, 2.2, 0]}
+              onPointerOver={e => handlePartHover("pipe", e)}
+              onPointerOut={handlePartOut}
+              highlight={hoveredPart?.part === "pipe"}
+            />
+          </ErrorBoundary>
+          <ErrorBoundary>
+            <Dripper
+              position={[0, 2.33, 0]}
+              onPointerOver={e => handlePartHover("dripper", e)}
+              onPointerOut={handlePartOut}
+              highlight={hoveredPart?.part === "dripper"}
+            />
+          </ErrorBoundary>
         </Suspense>
         <CameraController
           view={view}

@@ -1,5 +1,6 @@
 
 import { MeshProps } from "@react-three/fiber";
+import React from "react";
 
 // Big thin plane representing the floor/ground
 const GROUND_COLOR = "#e8fad2"; // Pastel green
@@ -7,6 +8,11 @@ const GROUND_COLOR = "#e8fad2"; // Pastel green
 const Ground = (props: MeshProps & { highlight?: boolean }) => {
   // Destructure highlight so it doesn't end up as a mesh prop
   const { highlight = false, ...meshProps } = props;
+  React.useEffect(() => {
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[Ground] render", { highlight, meshProps });
+    }
+  }, [highlight, meshProps]);
   return (
     <mesh
       position={[0, 0, 0]}
